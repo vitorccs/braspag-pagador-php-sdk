@@ -61,7 +61,7 @@ class CustomerBuilderTest extends TestCase
         $name = $this->validCustomerData()['valid'][0]['Name'];
 
         CustomerBuilder::create($name)
-            ->setEmail($cpf);
+            ->setIdentity($cpf);
     }
 
     #[DataProvider('invalidCnpj')]
@@ -72,7 +72,51 @@ class CustomerBuilderTest extends TestCase
         $name = $this->validCustomerData()['valid'][0]['Name'];
 
         CustomerBuilder::create($name)
-            ->setEmail($cnpj);
+            ->setIdentity($cnpj);
+    }
+
+    #[DataProvider('emptyIdentity')]
+    public function test_create_empty_identity(?string $identity)
+    {
+        $name = $this->validCustomerData()['valid'][0]['Name'];
+
+        $customer = CustomerBuilder::create($name)
+            ->setIdentity($identity)
+            ->get();
+
+        $this->assertNull($customer->Identity);
+        $this->assertNull($customer->IdentityType);
+    }
+
+    #[DataProvider('emptyEmail')]
+    public function test_create_empty_email(?string $email)
+    {
+        $name = $this->validCustomerData()['valid'][0]['Name'];
+
+        $customer = CustomerBuilder::create($name)
+            ->setEmail($email)
+            ->get();
+
+        $this->assertNull($customer->Email);
+    }
+
+    public static function emptyIdentity(): array
+    {
+        return [
+            'null' => [null],
+            'empty' => [''],
+            'whitespace' => ['   '],
+            'punctuation only' => ['...-/'],
+        ];
+    }
+
+    public static function emptyEmail(): array
+    {
+        return [
+            'null' => [null],
+            'empty' => [''],
+            'whitespace' => ['   '],
+        ];
     }
 
     public static function invalidName(): array

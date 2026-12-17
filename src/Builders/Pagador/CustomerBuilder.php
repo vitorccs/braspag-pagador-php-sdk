@@ -49,7 +49,9 @@ class CustomerBuilder
         $identity = $this->validateCpfCnpj($identity);
 
         $this->customer->Identity = $identity;
-        $this->customer->IdentityType = CpfCnpjHelper::getType($identity);
+        $this->customer->IdentityType = !empty($identity)
+            ? CpfCnpjHelper::getType($identity)
+            : null;
 
         return $this;
     }
@@ -118,8 +120,8 @@ class CustomerBuilder
      */
     protected function validateCpfCnpj(?string $identity): ?string
     {
-        $identity = $identity
-            ? CpfCnpjHelper::unmask($identity)
+        $identity = !empty($identity)
+            ? (CpfCnpjHelper::unmask($identity) ?: null)
             : null;
 
         if (!empty($identity) && !CpfCnpjHelper::validateAny($identity)) {
@@ -134,7 +136,7 @@ class CustomerBuilder
      */
     protected function validateEmail(?string $email): ?string
     {
-        $email = trim($email) ?: null;
+        $email = trim($email ?? '') ?: null;
 
         if (!empty($email) && !EmailHelper::validate($email)) {
             throw new BraspagBuilderException('Customer Email');
